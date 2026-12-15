@@ -11,7 +11,7 @@
   "scripts": {
     "dev:api": "npm --workspace=services/api run dev",
     "dev:web": "npm --workspace=apps/web run dev",
-    "build": "npm run prisma:generate && npm run build:api",
+    "build": "npm run prisma:generate && npm run build:api && npm run build:web",
     "build:api": "npm --workspace=services/api run build",
     "build:web": "npm --workspace=apps/web run build",
     "start": "npm run prisma:migrate:deploy && npm run start:api",

@@ -48,7 +48,13 @@ On the **API** service → **Settings**:
 | Start Command | `npm start` |
 | Root Directory | *(leave empty)* |
 
+`npm run build` compiles the API **and** the web app. The API serves `apps/web/dist` at `/` on the same Render service (so `https://dobby-vpn.onrender.com` shows the site, not a JSON 404).
+
 Do **not** use bare `yarn` — this repo is npm (`package-lock.json`). Bare `yarn` skips `tsc`, so `dist/` never builds.
+
+### Error: `Route GET:/ not found`
+
+The Node service was running API-only with no static UI. Latest `main` serves the Vite web build from Fastify; redeploy after pulling that commit.
 
 ### Required: Postgres + `DATABASE_URL`
 

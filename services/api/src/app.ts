@@ -1,7 +1,11 @@
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
+import fastifyStatic from '@fastify/static';
 import Fastify from 'fastify';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ZodError } from 'zod';
 import { env } from './config/env.js';
 import { adminRoutes } from './routes/admin.routes.js';
@@ -10,6 +14,22 @@ import { healthRoutes } from './routes/health.routes.js';
 import { plansRoutes } from './routes/plans.routes.js';
 import { vpnRoutes } from './routes/vpn.routes.js';
 
+const API_PATH_PREFIXES = [
+  '/health',
+  '/auth',
+  '/plans',
+  '/subscriptions',
+  '/nodes',
+  '/devices',
+  '/admin',
+] as const;
+
+function isApiPath(urlPath: string): boolean {
+  return API_PATH_PREFIXES.some(
+    (prefix) => urlPath === prefix || urlPath.startsWith(`${prefix}/`),
+  );
+}
+
 export async function buildApp() {
   const app = Fastify({
     logger: {
@@ -17,7 +37,9 @@ export async function buildApp() {
     },
   });
 
-  await app.register(helmet);
+  await app.register(helmet, {
+    contentSecurityPolicy: false,
+  });
   await app.register(cors, {
     origin: env.CORS_ORIGIN.split(',').map((o) => o.trim()),
     credentials: true,
@@ -48,6 +70,33 @@ export async function buildApp() {
   await app.register(plansRoutes);
   await app.register(vpnRoutes);
   await app.register(adminRoutes);
+
+  const webDist = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    '../../../apps/web/dist',
+  );
+  const webIndex = path.join(webDist, 'index.html');
+  const serveWeb = fs.existsSync(webIndex);
+
+  if (serveWeb) {
+    await app.register(fastifyStatic, {
+      root: webDist,
+      wildcard: false,
+    });
+
+    app.setNotFoundHandler((request, reply) => {
+      const urlPath = request.url.split('?')[0] ?? '/';
+      if (request.method === 'GET' && !isApiPath(urlPath)) {
+        return reply.sendFile('index.html');
+      }
+
+      return reply.code(404).send({
+        message: `Route ${request.method}:${urlPath} not found`,
+        error: 'Not Found',
+        statusCode: 404,
+      });
+    });
+  }
 
   return app;
 }
