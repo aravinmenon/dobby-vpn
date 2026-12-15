@@ -1,0 +1,25 @@
+{
+  "name": "dobby-vpn",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dobby VPN monorepo (API, Admin Dashboard, Mobile App, Infrastructure)",
+  "workspaces": [
+    "services/*",
+    "apps/admin",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=services/api run dev",
+    "dev:web": "npm --workspace=apps/web run dev",
+    "build:api": "npm --workspace=services/api run build",
+    "build:web": "npm --workspace=apps/web run build",
+    "start:api": "npm --workspace=services/api run start",
+    "test:api": "npm --workspace=services/api run test",
+    "prisma:generate": "npm --workspace=services/api run prisma:generate",
+    "prisma:migrate": "npm --workspace=services/api run prisma:migrate",
+    "prisma:migrate:deploy": "npm --workspace=services/api run prisma:migrate:deploy",
+    "prisma:seed": "npm --workspace=services/api run prisma:seed",
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d",
+    "infra:down": "docker compose -f infra/docker-compose.yml down"
+  }
+}

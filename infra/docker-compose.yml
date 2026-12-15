@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dobby-vpn-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dobby
+      POSTGRES_PASSWORD: dobby_dev_password
+      POSTGRES_DB: dobby_vpn
+    ports:
+      - "5432:5432"
+    volumes:
+      - dobby_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dobby -d dobby_vpn"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  dobby_pgdata:

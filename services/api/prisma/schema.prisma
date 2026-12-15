@@ -1,0 +1,221 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum OAuthProvider {
+  GOOGLE
+}
+
+enum BillingCycle {
+  FREE
+  MONTHLY
+  YEARLY
+}
+
+enum ServerTier {
+  STANDARD
+  ALL
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+  PENDING
+}
+
+enum PaymentProvider {
+  MOCK
+  RAZORPAY_UPI
+  PAYPAL
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+enum Currency {
+  INR
+  USD
+}
+
+model User {
+  id              String         @id @default(cuid())
+  email           String         @unique
+  name            String?
+  avatarUrl       String?
+  role            UserRole       @default(USER)
+  approvalStatus  ApprovalStatus @default(PENDING)
+  approvedAt      DateTime?
+  emailVerifiedAt DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  oauthAccounts OAuthAccount[]
+  refreshTokens RefreshToken[]
+  subscriptions Subscription[]
+  payments      PaymentTransaction[]
+  vpnPeers      VpnPeer[]
+}
+
+model OAuthAccount {
+  id                String        @id @default(cuid())
+  userId            String
+  provider          OAuthProvider
+  providerAccountId String
+  createdAt         DateTime      @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model OtpChallenge {
+  id         String    @id @default(cuid())
+  email      String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([email, createdAt])
+}
+
+model RefreshToken {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  deviceName String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Plan {
+  id               String       @id @default(cuid())
+  code             String       @unique
+  name             String
+  description      String
+  priceInrPaise    Int
+  priceUsdCents    Int
+  billingCycle     BillingCycle
+  maxDevices       Int
+  bandwidthLimitGb Int?
+  serverTier       ServerTier   @default(STANDARD)
+  features         Json
+  isActive         Boolean      @default(true)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id                 String             @id @default(cuid())
+  userId             String
+  planId             String
+  status             SubscriptionStatus @default(ACTIVE)
+  currentPeriodStart DateTime           @default(now())
+  currentPeriodEnd   DateTime?
+  autoRenew          Boolean            @default(false)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  user     User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan     Plan                 @relation(fields: [planId], references: [id])
+  payments PaymentTransaction[]
+
+  @@index([userId, status])
+}
+
+model PaymentTransaction {
+  id                String          @id @default(cuid())
+  userId            String
+  subscriptionId    String?
+  provider          PaymentProvider
+  externalOrderId   String?
+  externalPaymentId String?
+  amount            Int
+  currency          Currency        @default(INR)
+  status            PaymentStatus   @default(PENDING)
+  metadata          Json?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([externalOrderId])
+}
+
+model VpnNode {
+  id           String     @id @default(cuid())
+  name         String
+  countryCode  String
+  city         String
+  publicIp     String
+  endpointPort Int        @default(51820)
+  publicKey    String
+  tier         ServerTier @default(STANDARD)
+  isSimulated  Boolean    @default(true)
+  isActive     Boolean    @default(true)
+  maxPeers     Int        @default(250)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  peers VpnPeer[]
+}
+
+model VpnPeer {
+  id         String   @id @default(cuid())
+  userId     String
+  nodeId     String
+  deviceName String
+  publicKey  String
+  assignedIp String
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  node VpnNode @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+
+  @@unique([nodeId, assignedIp])
+  @@index([userId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorEmail String
+  action     String
+  targetId   String?
+  details    String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}
