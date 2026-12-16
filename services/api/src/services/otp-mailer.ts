@@ -46,6 +46,13 @@ class SmtpOtpMailer implements OtpMailer {
     port: env.SMTP_PORT,
     secure: env.SMTP_PORT === 465,
     requireTLS: env.SMTP_PORT === 587,
+    connectionTimeout: 15_000,
+    greetingTimeout: 15_000,
+    socketTimeout: 20_000,
+    tls: {
+      servername: env.SMTP_HOST,
+      minVersion: 'TLSv1.2',
+    },
     auth: {
       user: env.SMTP_USER,
       pass: env.SMTP_PASS,

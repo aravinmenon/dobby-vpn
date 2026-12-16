@@ -1,6 +1,9 @@
+import dns from 'node:dns';
 import { env } from './config/env.js';
 import { buildApp } from './app.js';
 import { prisma } from './lib/prisma.js';
+
+dns.setDefaultResultOrder('ipv4first');
 
 async function start() {
   const app = await buildApp();

@@ -44,7 +44,7 @@ On the **API** service → **Settings**:
 
 | Setting | Value |
 | --- | --- |
-| Build Command | `npm install && npm run build` |
+| Build Command | `npm install --include=dev && npm run build` |
 | Start Command | `npm start` |
 | Root Directory | *(leave empty)* |
 
