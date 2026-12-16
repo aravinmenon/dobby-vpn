@@ -17,7 +17,7 @@ flowchart LR
     API --> WG
   end
 
-  Auth --> Mailer["OTP Mailer\n(Console / Resend)"]
+  Auth --> Mailer["OTP Mailer\n(Console / Resend / Office 365 SMTP)"]
   Plans --> DobbyPay["DobbyPay\n(Mock -> Razorpay UPI / PayPal)"]
   Backend --> DB[("PostgreSQL 16\n(local Docker / Render)")]
   WG -.->|Phase 3 Deploy| Nodes["WireGuard VPS Nodes\n(Mumbai / Singapore / Frankfurt)"]
@@ -35,7 +35,7 @@ See [DEPLOY_RENDER.md](./DEPLOY_RENDER.md).
 
 1. **Email OTP**:
    - Client calls `POST /auth/otp/request` with `{ email }`.
-   - API generates a 6-digit CSPRNG code, stores `SHA-256(email:code)` in `OtpChallenge`, and dispatches via `ConsoleOtpMailer` (dev) or `ResendOtpMailer` (prod).
+   - API generates a 6-digit CSPRNG code, stores `SHA-256(email:code)` in `OtpChallenge`, and dispatches via `ConsoleOtpMailer` (dev), `ResendOtpMailer`, or `SmtpOtpMailer` (Office 365).
    - Client calls `POST /auth/otp/verify` with `{ email, code }`.
    - API verifies using constant-time comparison, enforces max attempts (`5`), upserts the `User`, provisions a default `FREE` subscription if none exists, and returns a short-lived **JWT Access Token** (`15m`) + **JWT Refresh Token** (`30d`, stored hashed in `RefreshToken`).
 2. **Google OAuth**:
