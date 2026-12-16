@@ -56,6 +56,12 @@ services:
         value: '"DobbyPay Music Cloud" <aetinssmtp@kgisl.com>'
       - key: SMTP_REPLYTO
         value: aetinssmtp@kgisl.com
+      - key: GRAPH_TENANT_ID
+        sync: false
+      - key: GRAPH_CLIENT_ID
+        sync: false
+      - key: GRAPH_CLIENT_SECRET
+        sync: false
       - key: DOBBYPAY_PROVIDER
         value: mock
       - key: RESEND_API_KEY

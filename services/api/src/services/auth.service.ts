@@ -13,7 +13,7 @@ import {
 } from '../lib/jwt.js';
 import { prisma } from '../lib/prisma.js';
 import { verifyGoogleIdToken } from './google-oauth.js';
-import { otpMailer } from './otp-mailer.js';
+import { MailSendError, mailFailureMessage, otpMailer } from './otp-mailer.js';
 
 export class AuthError extends Error {
   constructor(
@@ -113,7 +113,12 @@ export async function requestEmailOtp(
     },
   });
 
-  await otpMailer.sendOtp(email, code, env.OTP_EXPIRES_MINUTES);
+  try {
+    await otpMailer.sendOtp(email, code, env.OTP_EXPIRES_MINUTES);
+  } catch (err) {
+    if (err instanceof MailSendError) throw err;
+    throw new MailSendError(mailFailureMessage(err), { cause: err });
+  }
   const isDevConsole = env.NODE_ENV === 'development' && env.OTP_PROVIDER === 'console';
   return {
     expiresMinutes: env.OTP_EXPIRES_MINUTES,

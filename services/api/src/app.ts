@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ZodError } from 'zod';
 import { env } from './config/env.js';
+import { MailSendError } from './services/otp-mailer.js';
 import { adminRoutes } from './routes/admin.routes.js';
 import { authRoutes } from './routes/auth.routes.js';
 import { healthRoutes } from './routes/health.routes.js';
@@ -55,6 +56,14 @@ export async function buildApp() {
         error: 'VALIDATION_ERROR',
         message: 'Invalid request payload',
         issues: error.issues,
+      });
+    }
+
+    if (error instanceof MailSendError) {
+      app.log.error(error.cause ?? error);
+      return reply.code(error.statusCode).send({
+        error: error.code,
+        message: error.message,
       });
     }
 

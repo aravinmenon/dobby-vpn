@@ -41,6 +41,10 @@ const envSchema = z
     SMTP_FROM: z.string().optional().default(''),
     SMTP_REPLYTO: z.string().optional().default(''),
 
+    GRAPH_TENANT_ID: z.string().optional().default(''),
+    GRAPH_CLIENT_ID: z.string().optional().default(''),
+    GRAPH_CLIENT_SECRET: z.string().optional().default(''),
+
     GOOGLE_CLIENT_ID: z.string().optional().default(''),
 
     DOBBYPAY_PROVIDER: z.enum(['mock', 'razorpay', 'paypal']).default('mock'),
@@ -63,7 +67,29 @@ const envSchema = z
         });
       }
     }
+
+    const graphFields = [
+      ['GRAPH_TENANT_ID', val.GRAPH_TENANT_ID],
+      ['GRAPH_CLIENT_ID', val.GRAPH_CLIENT_ID],
+      ['GRAPH_CLIENT_SECRET', val.GRAPH_CLIENT_SECRET],
+    ] as const;
+    const graphSet = graphFields.filter(([, value]) => Boolean(value));
+    if (graphSet.length > 0 && graphSet.length < graphFields.length) {
+      for (const [key, value] of graphFields) {
+        if (!value) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [key],
+            message: `${key} is required when any Microsoft Graph mail credential is set`,
+          });
+        }
+      }
+    }
   });
+
+export function graphMailConfigured(value: Pick<Env, 'GRAPH_TENANT_ID' | 'GRAPH_CLIENT_ID' | 'GRAPH_CLIENT_SECRET'> = env): boolean {
+  return Boolean(value.GRAPH_TENANT_ID && value.GRAPH_CLIENT_ID && value.GRAPH_CLIENT_SECRET);
+}
 
 export type Env = z.infer<typeof envSchema>;
 export const env: Env = envSchema.parse(process.env);

@@ -315,7 +315,7 @@ export function DashboardPage({
                     Dev OTP: <strong className="font-mono">{devOtpHint}</strong>
                   </span>
                 ) : (
-                  <span> (Check the API terminal logs for the 6-digit code.)</span>
+                  <span> Check your email for the 6-digit code.</span>
                 )}
               </div>
               <div>

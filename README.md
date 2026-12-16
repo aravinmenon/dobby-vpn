@@ -38,7 +38,7 @@ dobby-vpn/
 ```bash
 cp .env.example .env
 ```
-By default, `OTP_PROVIDER=console` logs OTP codes to the API terminal. Set `OTP_PROVIDER=smtp` with Office 365 `SMTP_*` values to send login codes by email. `DOBBYPAY_PROVIDER=mock` simulates checkouts.
+By default, `OTP_PROVIDER=console` logs OTP codes to the API terminal. Set `OTP_PROVIDER=smtp` with Office 365 `SMTP_*` values to send login codes by email. Render Free blocks outbound SMTP, so add Microsoft Graph `GRAPH_*` credentials for an HTTPS fallback on that plan. `DOBBYPAY_PROVIDER=mock` simulates checkouts.
 
 ### 2. Start PostgreSQL
 ```bash
