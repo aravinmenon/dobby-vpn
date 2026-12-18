@@ -2,6 +2,7 @@ import dns from 'node:dns';
 import { env } from './config/env.js';
 import { buildApp } from './app.js';
 import { prisma } from './lib/prisma.js';
+import { ensureBootstrapAccounts } from './services/bootstrap.service.js';
 
 dns.setDefaultResultOrder('ipv4first');
 
@@ -19,6 +20,8 @@ async function start() {
   process.on('SIGTERM', shutdown);
 
   try {
+    await ensureBootstrapAccounts();
+    app.log.info('Bootstrap accounts ready (admin@dobbyvpn.example, user@dobbyvpn.example)');
     await app.listen({ port: env.PORT, host: env.HOST });
     app.log.info(`Dobby VPN API listening on http://${env.HOST}:${env.PORT}`);
   } catch (err) {
