@@ -312,7 +312,8 @@ export function DashboardPage({
                 {devOtpHint ? (
                   <span>
                     {' '}
-                    Dev OTP: <strong className="font-mono">{devOtpHint}</strong>
+                    Use code: <strong className="font-mono">{devOtpHint}</strong>
+                    <span className="text-orange-300/80"> (console OTP — email SMTP is unavailable on this host)</span>
                   </span>
                 ) : (
                   <span> Check your email for the 6-digit code.</span>

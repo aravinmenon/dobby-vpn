@@ -72,7 +72,7 @@ The Node service was running API-only with no static UI. Latest `main` serves th
 | `CORS_ORIGIN` | `https://dobby-vpn.onrender.com` |
 | `JWT_ACCESS_SECRET` | *(long random string)* |
 | `JWT_REFRESH_SECRET` | *(long random string)* |
-| `OTP_PROVIDER` | `smtp` |
+| `OTP_PROVIDER` | `console` on Render Free (returns OTP in the UI). Use `smtp` only on a paid instance, or add Graph HTTPS fallback credentials. |
 | `SMTP_HOST` | `smtp.office365.com` |
 | `SMTP_PORT` | `587` |
 | `SMTP_USER` | Office 365 mailbox |

@@ -37,7 +37,7 @@ services:
       - key: JWT_REFRESH_EXPIRES_DAYS
         value: "30"
       - key: OTP_PROVIDER
-        value: smtp
+        value: console
       - key: OTP_EXPIRES_MINUTES
         value: "10"
       - key: OTP_MAX_ATTEMPTS

@@ -119,10 +119,12 @@ export async function requestEmailOtp(
     if (err instanceof MailSendError) throw err;
     throw new MailSendError(mailFailureMessage(err), { cause: err });
   }
-  const isDevConsole = env.NODE_ENV === 'development' && env.OTP_PROVIDER === 'console';
+  // Console provider never sends email; return the code so login can complete
+  // on hosts that block SMTP (e.g. Render Free). Switch to smtp/resend + Graph for real mail.
+  const exposeOtp = env.OTP_PROVIDER === 'console';
   return {
     expiresMinutes: env.OTP_EXPIRES_MINUTES,
-    ...(isDevConsole ? { devOtp: code } : {}),
+    ...(exposeOtp ? { devOtp: code } : {}),
   };
 }
 
