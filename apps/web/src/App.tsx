@@ -3,6 +3,7 @@ import { api, loadSession, saveSession, type AuthSession } from './api/client';
 import { Footer } from './components/Footer';
 import { Navbar, type PageId } from './components/Navbar';
 import { DashboardPage } from './pages/DashboardPage';
+import { DownloadPage } from './pages/DownloadPage';
 import { HomePage } from './pages/HomePage';
 
 export function App() {
@@ -60,6 +61,8 @@ export function App() {
             onSessionChange={handleSessionChange}
             refreshTrigger={0}
           />
+        ) : activePage === 'download' ? (
+          <DownloadPage onOpenDashboard={() => setActivePage(isAdmin ? 'dashboard' : 'home')} />
         ) : (
           <HomePage />
         )}

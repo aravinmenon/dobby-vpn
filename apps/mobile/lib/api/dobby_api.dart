@@ -47,11 +47,18 @@ class DobbySession {
   });
 }
 
+String defaultApiBaseUrl() {
+  const fromDefine = String.fromEnvironment('API_BASE');
+  if (fromDefine.isNotEmpty) return fromDefine;
+  const isRelease = bool.fromEnvironment('dart.vm.product');
+  return isRelease ? 'https://dobby-vpn.onrender.com' : 'http://10.0.2.2:4000';
+}
+
 class DobbyApiClient {
-  // 10.0.2.2 maps to host localhost from Android Emulator.
+  // Release builds hit production. Debug / emulator uses host loopback.
   final String baseUrl;
 
-  DobbyApiClient({this.baseUrl = 'http://10.0.2.2:4000'});
+  DobbyApiClient({String? baseUrl}) : baseUrl = baseUrl ?? defaultApiBaseUrl();
 
   Future<String?> requestOtp(String email) async {
     final res = await http.post(

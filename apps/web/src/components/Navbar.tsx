@@ -1,7 +1,7 @@
 import { LogOut, ShieldCheck } from 'lucide-react';
 import { DobbyLogo } from './DobbyLogo';
 
-export type PageId = 'home' | 'dashboard';
+export type PageId = 'home' | 'dashboard' | 'download';
 
 interface NavbarProps {
   activePage: PageId;
@@ -51,6 +51,20 @@ export function Navbar({
         </button>
 
         <div className="flex items-center gap-2.5">
+          {isLoggedIn && isApproved && (
+            <button
+              type="button"
+              onClick={() => onNavigate('download')}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                activePage === 'download'
+                  ? 'border-[#ff6a00]/60 bg-[#ff6a00]/15 text-orange-200'
+                  : 'border-white/15 bg-white/5 text-neutral-200 hover:border-[#ff6a00]/50'
+              }`}
+            >
+              Download APK
+            </button>
+          )}
+
           {isLoggedIn && isApproved && isAdmin && (
             <button
               type="button"

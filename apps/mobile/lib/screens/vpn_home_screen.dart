@@ -171,7 +171,7 @@ class _VpnHomeScreenState extends State<VpnHomeScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: _state == 'connected'
-                    ? Colors.emerald.withOpacity(0.18)
+                    ? Colors.green.withOpacity(0.18)
                     : const Color(0xFFFF6A00).withOpacity(0.16),
                 border: Border.all(
                   color: _state == 'connected' ? Colors.greenAccent : const Color(0xFFFF6A00),
